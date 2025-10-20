@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Velo - Social Platform</title>
+    <meta name="description" content="Connect with like-minded people through AI-powered matching and real-time chat">
+    <meta property="og:title" content="Velo - Social Platform">
+    <meta property="og:description" content="Connect with like-minded people through AI-powered matching and real-time chat">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://username.github.io/velo-app">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Velo - Social Platform">
+    <meta name="twitter:description" content="Connect with like-minded people through AI-powered matching and real-time chat">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="favicon.png">
+    <style>
+        body { margin: 0; padding: 0; background: #1a1a1a; color: white; font-family: Arial, sans-serif; }
+        #loading { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
+        .spinner { width: 40px; height: 40px; border: 4px solid #333; border-top: 4px solid #00d4ff; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 20px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .loading-text { font-size: 18px; color: #00d4ff; }
+        .error { color: #ff4444; margin-top: 20px; }
+        .progress { width: 200px; height: 4px; background: #333; border-radius: 2px; margin: 20px auto; }
+        .progress-bar { height: 100%; background: linear-gradient(90deg, #00d4ff, #0099cc); border-radius: 2px; width: 0%; transition: width 0.3s ease; }
+    </style>
+</head>
+<body>
+    <div id="loading">
+        <div class="spinner"></div>
+        <div class="loading-text">Loading Velo...</div>
+        <div class="progress"><div class="progress-bar" id="progress"></div></div>
+    </div>
+    <script src="flutter.js"></script>
+    <script>
+        let progress = 0;
+        const progressBar = document.getElementById('progress');
+        const loadingText = document.querySelector('.loading-text');
+
+        function updateProgress(percent, text) {
+            progress = percent;
+            progressBar.style.width = percent + '%';
+            loadingText.textContent = text;
+        }
+
+        window.addEventListener('load', function(ev) {
+            console.log('Starting Flutter app...');
+            updateProgress(10, 'Initializing Flutter...');
+
+            try {
+                _flutter.loader.loadEntrypoint({
+                    serviceWorker: {
+                        serviceWorkerVersion: null,
+                    },
+                    onEntrypointLoaded: function(engineInitializer) {
+                        updateProgress(50, 'Loading engine...');
+                        console.log('Flutter engine loaded, initializing...');
+                        engineInitializer.initializeEngine().then(function(appRunner) {
+                            updateProgress(80, 'Starting app...');
+                            console.log('Flutter app starting...');
+                            appRunner.runApp();
+                            updateProgress(100, 'Velo ready!');
+                            setTimeout(() => {
+                                document.getElementById('loading').style.display = 'none';
+                            }, 500);
+                        }).catch(function(error) {
+                            console.error('Flutter initialization error:', error);
+                            document.getElementById('loading').innerHTML = '<div class="error">Failed to load Velo app. Please refresh the page.</div>';
+                        });
+                    }
+                });
+            } catch (error) {
+                console.error('Flutter loader error:', error);
+                document.getElementById('loading').innerHTML = '<div class="error">Failed to load Velo app. Please refresh the page.</div>';
+            }
+        });
+    </script>
+</body>
+</html>
